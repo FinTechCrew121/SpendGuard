@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpendGuard: pause before you pay</title>
+<meta name="claude:search" content="Interactive prototype of a student fintech app that gathers Buy Now Pay Later instalments from several providers, shows a safe-to-spend figure, and adds a cooling-off pause and optional co-approver before a purchase. Looks like a phone-sized banking app with four tabs. Also known as a BNPL tracker or budgeting app mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9EEF2;--card:#fff;--ink:#12263A;--mute:#5B6B7B;--line:#DCE3E9;--brand:#1B4DFF;--brandInk:#fff;--ok:#12805C;--okBg:#DDF3EA;--warn:#8A5A00;--warnBg:#FDEFCB;--bad:#B3261E;--badBg:#FBE0DE;--soft:#F3F6F9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0B141D;--card:#142230;--ink:#E8EEF4;--mute:#93A4B5;--line:#24364A;--brand:#6F93FF;--brandInk:#0B141D;--ok:#4FD1A1;--okBg:#103A2D;--warn:#F3C463;--warnBg:#3D2F0B;--bad:#FF8A80;--badBg:#40191A;--soft:#0F1B27}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B141D;--card:#142230;--ink:#E8EEF4;--mute:#93A4B5;--line:#24364A;--brand:#6F93FF;--brandInk:#0B141D;--ok:#4FD1A1;--okBg:#103A2D;--warn:#F3C463;--warnBg:#3D2F0B;--bad:#FF8A80;--badBg:#40191A;--soft:#0F1B27}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:420px;min-height:100vh;background:var(--soft);display:flex;flex-direction:column;position:relative}
+@media(min-width:520px){body{padding:24px 0}.app{min-height:0;height:860px;border-radius:32px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.18)}}
+header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;background:var(--brand);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:#2F55E0}}
+:root[data-theme="dark"] header{background:#2F55E0}
+header b{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#fff}header .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65)}header .btn.ghost:focus-visible{outline-color:#fff}
+main{flex:1;overflow-y:auto;padding:8px 16px 96px}
+h2{font-size:13px;font-weight:600;color:var(--mute);margin:20px 4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.mute{color:var(--mute);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eq{font-size:13px;color:var(--mute);margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.eq div{display:flex;justify-content:space-between;padding:2px 0}.eq b{color:var(--ink);font-weight:600}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--brand);border-radius:6px;transition:width .4s}
+nav{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 2px;border-radius:14px;font:600 12px Manrope,sans-serif;cursor:pointer;transition:background .2s}
+nav button[aria-current="page"]{background:var(--brand);color:var(--brandInk);font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:800 15px Manrope,sans-serif;background:var(--brand);color:var(--brandInk);cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=number],select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Manrope,sans-serif}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 13px Manrope,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brandInk);border-color:var(--brand)}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800}
+.safe{background:var(--okBg);color:var(--ok)}.risky{background:var(--warnBg);color:var(--warn)}.no{background:var(--badBg);color:var(--bad)}
+.verdict{border-radius:18px;padding:16px;margin:12px 0}
+.verdict h3{margin:6px 0 4px;font-size:22px;letter-spacing:-.02em}
+.timer{font-size:40px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.phone2{border:2px dashed var(--line);border-radius:18px;padding:14px;margin-top:12px;background:var(--card)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:20px;background:var(--line);transition:.2s}.sw span:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw input:checked+span{background:var(--brand)}.sw input:checked+span:after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+:root{--gy:#667483;--rd:#C9302C;--gn:#1A8F5F}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--gy:#8D9CAB;--rd:#FF7B72;--gn:#4FD1A1}}
+:root[data-theme="dark"]{--gy:#8D9CAB;--rd:#FF7B72;--gn:#4FD1A1}
+.dt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.stack{display:flex}
+#onb{position:absolute;inset:0;z-index:20;background:var(--soft);overflow-y:auto;display:flex;flex-direction:column}#onb:empty{display:none}
+#onb.sp{background:linear-gradient(160deg,#1B4DFF,#0E2A9C);color:#fff;justify-content:center;padding:32px 24px}
+#onb input,#onb select{background:var(--card)}#onb input[type=password]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);font:600 15px Manrope,sans-serif}
+.logo{display:inline-flex;align-items:center;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1}
+.lg{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.7em;margin:0 .05em}.lg svg{position:absolute;inset:0;width:100%;height:100%}.lg b{position:relative;color:#1B4DFF;font-size:.95em}
+.obh{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 4px}.dots{display:flex;gap:6px}.dots i{width:22px;height:5px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--brand)}
+.obb{padding:8px 20px;flex:1}.obb h1{font-size:26px;letter-spacing:-.02em;margin:12px 0 6px}.obf{padding:12px 20px 24px}
+.lk{border:1px solid var(--brand);color:var(--brand);background:transparent;border-radius:20px;padding:6px 14px;font:700 13px Manrope,sans-serif;cursor:pointer}.lk.ok{background:var(--okBg);color:var(--ok);border-color:transparent}.lk:disabled{opacity:.6}.ico{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer}.menu{position:absolute;right:0;top:42px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:190px;padding:6px}.menu button{display:flex;justify-content:space-between;width:100%;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:10px;font:600 14px Manrope,sans-serif;cursor:pointer;text-align:left}.menu button[aria-checked="true"]{background:var(--soft);color:var(--brand)}main.fade{animation:tabfade .2s ease-out}@keyframes tabfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.stack i{border-radius:0;flex:none}
+.intro{display:none;max-width:320px;padding-top:40px}.intro h1{font-size:36px;letter-spacing:-.03em;margin:0 0 8px}.intro li{margin-bottom:10px}.intro ol{padding-left:20px}
+@media(min-width:900px){body{gap:56px;align-items:flex-start}.intro{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<aside class="intro"><h1>SpendGuard</h1><p>A working prototype of the student spending app from the pitch. Try the flow on the right.</p><ol><li>Purchases from Shopee, PayPal and other apps land in <b>Pending purchases</b> for your approval.</li><li>SpendGuard checks it against income, essentials, existing BNPL repayments and a savings buffer.</li><li>A pause (the intentional friction) runs before the payment goes through. It gets longer as the risk grows.</li><li>With a co-approver on, both of you must approve. Turn it off any time in <b>Personal Data</b>.</li></ol><p class="mute">All figures are made-up sample data (RM) for demonstration.</p></aside>
+<div class="app">
+  <header><b>SpendGuard</b><button id="dm" class="btn ghost" style="width:auto;margin:0;padding:6px 12px;font-size:12px">Dark mode</button></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div id="onb"></div>
+</div>
+<script>
+const S={
+  tab:"home",
+  name:"Aiman",income:1500,essentials:850,buffer:150,
+  coOn:true,coFirst:"Mei",coRel:"Mom",coName:"Mei (Mom)",coLimit:100,
+  plans:[
+    {p:"Atome",what:"Wireless earbuds",amt:59.8,left:2,due:5},
+    {p:"SPayLater",what:"Sneakers",amt:112.5,left:3,due:9},
+    {p:"Grab PayLater",what:"Food & rides",amt:48,left:1,due:14},
+    {p:"Split",what:"Textbook bundle",amt:75,left:2,due:21}
+  ],
+  chk:{item:"",price:"",mode:"full",n:3,stage:"list"},
+  timer:null,remain:1800,approval:"none",spentNew:0,sort:"amt",onb:0,reg:{name:"",email:"",pw:"",uni:"Universiti Malaya"},conn:{},cons:{share:true,mkt:false},
+  pending:[
+    {id:1,m:"Shopee",item:"Mechanical keyboard",price:189,mode:"bnpl",n:3},
+    {id:2,m:"PayPal",item:"Online design course",price:120,mode:"full",n:3},
+    {id:3,m:"Lazada",item:"Backpack",price:259,mode:"bnpl",n:4}
+  ],
+  history:[
+    {m:"Shopee",what:"Phone case",amt:24.9,when:"3 days ago"},
+    {m:"Grab",what:"Lunch",amt:18.5,when:"5 days ago"},
+    {m:"Watsons",what:"Skincare",amt:56,when:"1 week ago"},
+    {m:"PayPal",what:"Spotify Premium",amt:14.9,when:"2 weeks ago"}
+  ]
+};
+const RM=v=>"RM "+v.toFixed(2);
+const monthlyBnpl=()=>S.plans.reduce((a,p)=>a+p.amt,0);
+const owed=()=>S.plans.reduce((a,p)=>a+p.amt*p.left,0);
+const safe=()=>S.income-S.essentials-monthlyBnpl()-S.buffer-S.spentNew;
+const $=s=>document.querySelector(s);
+const seg=(v,c)=>`<i style="width:${Math.max(0,v)/S.income*100}%;background:${c}"></i>`;
+const RELS=[["Parent",["Mom","Dad"]],["Partner",["Wife","Husband","Girlfriend","Boyfriend"]],["Other",["Guardian","Friend"]]];
+function coSync(){S.coName=(S.coFirst.trim()||"Co-approver")+" ("+S.coRel+")"}
+
+function impact(){const c=S.chk,pr=parseFloat(c.price)||0;return c.mode==="full"?pr:pr/c.n}
+function verdict(){
+  const s=safe(),i=impact();
+  if(s<=0||i>s)return {k:"no",t:"Not affordable",d:"This would take you past what’s left after your essentials, instalments and savings buffer."};
+  if(i>s*0.5)return {k:"risky",t:"Risky",d:"You can cover it, but it would use more than half of your safe-to-spend."};
+  return {k:"safe",t:"Safe",d:"This fits inside your safe-to-spend with room to spare."};
+}
+function needsCo(){return S.coOn&&(parseFloat(S.chk.price)||0)>S.coLimit}
+function pauseSecs(){return {safe:600,risky:1800,no:3600}[verdict().k]}
+const NEXT=[{m:"TikTok Shop",item:"Sneakers",price:329,mode:"bnpl",n:6},{m:"Shopee",item:"Concert ticket",price:180,mode:"full",n:3},{m:"PayPal",item:"Headphones",price:259,mode:"bnpl",n:4}];
+let nx=0;
+const fmtT=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+
+function home(){
+  const s=safe(),pct=Math.max(0,Math.min(100,s/(S.income-S.essentials-S.buffer)*100));
+  const due=[...S.plans].sort((a,b)=>a.due-b.due).slice(0,3);
+  return `<div class="card"><div class="mute">Hi ${S.name}, your safe-to-spend this month</div>
+  <div class="big" style="color:${s>0?"var(--ink)":"var(--bad)"}">${RM(Math.max(s,0))}</div>
+  <div class="bar stack" aria-hidden="true">${seg(S.essentials,"var(--gy)")}${seg(monthlyBnpl(),"var(--rd)")}${seg(S.buffer,"var(--gn)")}${seg(S.spentNew,"var(--mute)")}${seg(Math.max(s,0),"var(--brand)")}</div>
+  <div class="eq"><div><span>Monthly income</span><b>${RM(S.income)}</b></div><div><span><i class="dt" style="background:var(--gy)"></i>Essentials</span><b style="color:var(--gy)">− ${RM(S.essentials)}</b></div>
+  <div><span><i class="dt" style="background:var(--rd)"></i>BNPL instalments due</span><b style="color:var(--rd)">− ${RM(monthlyBnpl())}</b></div>${S.spentNew>0?`<div><span>Purchases confirmed</span><b>− ${RM(S.spentNew)}</b></div>`:""}<div><span><i class="dt" style="background:var(--gn)"></i>Savings buffer</span><b style="color:var(--gn)">− ${RM(S.buffer)}</b></div><div><span><i class="dt" style="background:var(--brand)"></i>Safe-to-spend</span><b style="color:var(--brand)">${RM(Math.max(safe(),0))}</b></div></div></div>
+  <button class="btn" data-go="plans">Check my Purchase History</button>
+  <h2>Due soon across all providers</h2>
+  <div class="card">${due.map(p=>`<div class="item"><div><b>${p.what}</b><div class="mute">${p.p} · in ${p.due} days</div></div><b>${RM(p.amt)}</b></div>`).join("")}</div>
+  <div class="card"><div class="row"><span class="mute">Still owed across ${S.plans.length} plans</span><b>${RM(owed())}</b></div></div>`;
+}
+function plans(){
+  const key={amt:p=>p.amt,tot:p=>p.amt*p.left,left:p=>p.left}[S.sort];const sorted=[...S.plans].sort((a,b)=>key(b)-key(a)||a.due-b.due);
+  return `<h2 style="color:var(--ink);font-size:17px;font-weight:800">Installments</h2>
+  <div class="card" style="border-color:var(--brand)"><div class="row"><span>Due in the next 30 days</span><b>${RM(monthlyBnpl())}</b></div><div class="row" style="margin-top:6px"><span>Total still owed</span><b>${RM(owed())}</b></div></div>
+  <div style="position:relative;margin:2px 4px 8px"><div class="row"><span class="mute">Sort by <b style="color:var(--ink)">${{amt:"Per month",tot:"Total left",left:"Instalments left"}[S.sort]}</b></span><button id="srtbtn" class="ico" aria-label="Choose sort order" aria-expanded="${!!S.srtOpen}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg></button></div>${S.srtOpen?`<div class="menu" id="srt" role="menu">${[["amt","Per month"],["tot","Total left"],["left","Instalments left"]].map(o=>`<button role="menuitemradio" data-s="${o[0]}" aria-checked="${S.sort===o[0]}"><span>${o[1]}</span>${S.sort===o[0]?"<span>✓</span>":""}</button>`).join("")}</div>`:""}</div>
+  <div class="card">${sorted.map(p=>`<div class="item"><div><b>${p.what}</b><div class="mute">${p.p} · ${p.left} instalment${p.left>1?"s":""} left · next in ${p.due} days</div></div><div style="text-align:right"><b>${RM(p.amt)}</b><div class="mute">${RM(p.amt*p.left)} left</div></div></div>`).join("")}</div>
+  <h2 style="color:var(--ink);font-size:17px;font-weight:800">One-time purchases</h2>
+  <div class="card">${S.history.map(h=>`<div class="item"><div><b>${h.what}</b><div class="mute">${h.m} · ${h.when}</div></div><b>${RM(h.amt)}</b></div>`).join("")}</div>`;
+}
+function plansOld(){
+  return `<h2>All your BNPL commitments in one place</h2><div class="card">${S.plans.map(p=>`<div class="item"><div><b>${p.what}</b><div class="mute">${p.p} · ${p.left} instalment${p.left>1?"s":""} left · next in ${p.due} days</div></div><div style="text-align:right"><b>${RM(p.amt)}</b><div class="mute">${RM(p.amt*p.left)} left</div></div></div>`).join("")}</div>
+  <div class="card"><div class="row"><span>Due in the next 30 days</span><b>${RM(monthlyBnpl())}</b></div><div class="row" style="margin-top:8px"><span>Total still owed</span><b>${RM(owed())}</b></div></div>
+  <p class="note">Prototype data is entered by hand. At launch you would add commitments manually or upload a CSV or PDF; bank and BNPL connections come in later phases.</p>`;
+}
+function check(){
+  const c=S.chk;
+  if(c.stage==="list"){
+    return `<h2>Waiting for your approval</h2>`+(S.pending.length?S.pending.map(p=>`<div class="card"><div class="row"><div><b>${p.item}</b><div class="mute">${p.m} · ${p.mode==="bnpl"?"BNPL, "+p.n+" months":"Pay in full"}</div></div><b>${RM(p.price)}</b></div><button class="btn" data-rev="${p.id}">Review</button></div>`).join(""):`<div class="card mute">Nothing waiting. Purchases from Shopee, PayPal and other apps show up here before they’re finalised.</div>`)+`<button class="btn ghost" id="sim">Simulate a new purchase (demo)</button><p class="note">In the real app, a purchase you start in Shopee, PayPal or a BNPL checkout is held here until you finish the pause and any co-approval.</p>`;
+  }
+  if(c.stage==="form"){
+    const pr=parseFloat(c.price)||0,v=pr>0?verdict():null;
+    return `<h2>Review before you pay${c.m?" · "+c.m:""}</h2><div class="card">
+    <label for="it">Item</label><input id="it" type="text" value="${c.item.replace(/"/g,"&quot;")}" placeholder="e.g. Concert ticket">
+    <label for="pr">Price (RM)</label><input id="pr" type="number" inputmode="decimal" min="0" value="${c.price}" placeholder="0.00">
+    <label>How will you pay?</label><div class="seg" id="mode"><button aria-pressed="${c.mode==="full"}" data-m="full">Pay in full</button><button aria-pressed="${c.mode==="bnpl"}" data-m="bnpl">BNPL</button></div>
+    ${c.mode==="bnpl"?`<label>Instalments</label><div class="seg" id="nn">${[3,4,6].map(n=>`<button aria-pressed="${c.n===n}" data-n="${n}">${n} months</button>`).join("")}</div>`:""}</div>
+    ${v?`<div class="verdict ${v.k}" role="status"><span class="pill ${v.k}">${v.t}</span><h3>${c.mode==="full"?RM(pr)+" now":RM(impact())+" a month for "+c.n+" months"}</h3><div>${v.d}</div>
+      <div class="eq"><div><span>Safe-to-spend now</span><b>${RM(Math.max(safe(),0))}</b></div><div><span>After this purchase</span><b>${RM(safe()-impact())}</b></div>${c.mode==="bnpl"?`<div><span>Total you would owe</span><b>${RM(owed()+pr)}</b></div>`:""}</div></div>
+      ${needsCo()?`<div class="note">Over your RM ${S.coLimit} limit, so ${S.coName} must also approve.</div>`:""}
+      <button class="btn" id="start">Start ${pauseSecs()/60}-minute pause</button><div class="note">The pause gets longer as the risk grows: 10, 30 or 60 minutes.</div>`:`<p class="note">Enter a price to see a verdict before you commit.</p>`}<button class="btn ghost" id="back">Back to pending purchases</button>`;
+  }
+  const v=verdict(),done=S.remain<=0,co=needsCo(),appr=S.approval;
+  const ready=done&&(!co||appr==="yes");
+  return `<h2>Cooling-off pause</h2><div class="card" style="text-align:center"><div class="mute">${c.item||"Your purchase"} · ${RM(parseFloat(c.price)||0)}</div>
+    <div class="timer" id="tm" aria-live="off">${fmtT(Math.max(S.remain,0))}</div>
+    <div class="mute">${done?"Pause finished. Still want it?":"Take a moment. Do you need it, or do you just want it right now?"}</div>
+    <span class="pill ${v.k}" style="margin-top:10px">${v.t}</span>
+    ${done?"":`<button class="btn ghost" id="ff">Fast-forward the pause (demo only)</button>`}</div>
+    ${co?`<div class="card"><b>Co-approval from ${S.coName}</b><div class="mute" id="apst">${appr==="none"?"Request sent. Waiting for a reply.":appr==="yes"?"Approved.":"Declined."}</div>
+    ${appr==="none"?`<div class="phone2"><div class="mute">${S.coFirst}’s phone (demo). They see only this:</div><div style="margin:6px 0"><b>${S.name} wants to spend ${RM(parseFloat(c.price)||0)}</b></div><div class="row"><button class="btn" style="margin:0" data-ap="yes">Approve</button><button class="btn ghost" style="margin:0" data-ap="no">Decline</button></div></div>`:""}</div>`:""}
+    <button class="btn" id="go" ${ready?"":"disabled"}>${v.k==="safe"?"Confirm purchase":"Buy anyway"}</button>
+    <button class="btn ghost" id="cancel">I don’t need it</button>
+    <p class="note">This is a pause, not a lock. Once the pause and any approval are done, the decision is yours.</p>`;
+}
+function settings(){
+  return `<h2>Your numbers</h2><div class="card">
+  <label for="inc">Monthly income (RM)</label><input id="inc" type="number" value="${S.income}">
+  <label for="ess">Essentials: food, transport, rent, study (RM)</label><input id="ess" type="number" value="${S.essentials}">
+  <label for="buf">Savings buffer (RM)</label><input id="buf" type="number" value="${S.buffer}"></div>
+  <h2>Co-approver (optional)</h2><div class="card"><div class="row"><div><b>Ask ${S.coName} to co-approve</b><div class="mute">Remove them any time, no conditions.</div></div><label class="sw" style="margin:0"><input type="checkbox" id="co" ${S.coOn?"checked":""} aria-label="Co-approver on"><span></span></label></div>
+  ${S.coOn?`<label for="cn">Name</label><input id="cn" type="text" value="${S.coFirst.replace(/"/g,"&quot;")}"><label for="cr">Relationship</label><select id="cr">${RELS.map(g=>`<optgroup label="${g[0]}">${g[1].map(r=>`<option${r===S.coRel?" selected":""}>${r}</option>`).join("")}</optgroup>`).join("")}</select><label for="lim">Ask for approval above (RM)</label><input id="lim" type="number" value="${S.coLimit}"><div class="note">They only see the amount and an approve or decline button, never your full finances.</div>`:""}</div>
+  <h2>Your data</h2><div class="card"><div class="item"><span>Data sharing consent</span><b>Renews in 6 months</b></div><div class="item"><span>Marketing consent</span><b>Off</b></div><div class="note">Consent is separate for each use, easy to withdraw, and never bundled with marketing.</div></div>
+  <button class="btn ghost" id="replay">Replay first-time setup (demo)</button>`;
+}
+function render(){
+  const t=S.tab;$("#main").innerHTML=t==="home"?home():t==="plans"?plans():t==="check"?check():settings();
+  $("#nav").innerHTML=[["home","Home"],["check","Pending purchases"],["plans","Activity"],["settings","Personal Data"]].map(([k,l])=>`<button data-go="${k}" ${t===k?'aria-current="page"':""}>${l}</button>`).join("");
+  if(S.fade){const m=$("#main");m.scrollTop=0;m.classList.remove("fade");void m.offsetWidth;m.classList.add("fade");S.fade=0}
+  bind();
+}
+const LOGO=sz=>`<span class='logo' style='font-size:${sz}px'>Spend<span class='lg'><svg viewBox='0 0 24 28' aria-hidden='true'><path d='M12 1l9.5 3.5v8.2c0 6.2-4 11-9.5 13.3C6.5 23.7 2.5 18.9 2.5 12.7V4.5z' fill='#fff'/></svg><b>G</b></span>uard</span>`;
+const OB_G=[['Shopping &amp; payments','Orders and checkouts',['Shopee','Lazada','PayPal']],['Bank account','Balance and income, read-only',['Maybank','CIMB','RHB']],['BNPL providers','Instalment plans',['Atome','SPayLater','Grab PayLater','Split']]];
+function onboard(){
+ const o=$('#onb'),i=S.onb,R=S.reg,keep=o.scrollTop;
+ if(i===null){o.innerHTML='';o.className='';return}
+ o.className=i===0?'sp':'';
+ if(i===7&&R.name.trim())S.name=R.name.trim().split(' ')[0];
+ const q=s=>String(s).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+ const top=`<div class='obh'><button class='ico' id='ob-back' aria-label='Back'>‹</button><div class='dots' role='img' aria-label='Step ${i} of 6'>${[1,2,3,4,5,6].map(n=>`<i class='${n<=i?'on':''}'></i>`).join('')}</div><span style='width:36px'></span></div>`;
+ const foot=(l,x)=>`<div class='obf'><button class='btn' id='ob-next'>${l}</button>${x||''}</div>`;
+ const skip=l=>`<button class='btn ghost' id='ob-skip'>${l}</button>`;
+ const linked=Object.values(S.conn).filter(v=>v==='ok').length;
+ let h='';
+ if(i===0)h=`<div style='text-align:center'>${LOGO(42)}<p style='margin:14px 0 0;font-weight:600;opacity:.95'>Pause before you pay</p><p style='margin:24px 8px 0;opacity:.85;font-size:14px'>See what you can really afford, take a short pause, and let someone you trust co-approve bigger purchases.</p></div><div style='margin-top:44px'><button class='btn' id='ob-next' style='background:#fff;color:#1B4DFF'>Let’s get started</button><button class='btn' id='ob-skip' style='background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65)'>I already have an account</button></div>`;
+ else if(i===1)h=`${top}<div class='obb'><h1>Create your account</h1><p class='mute'>Use your university email so we can confirm you’re a student.</p><label for='rn'>Full name</label><input id='rn' type='text' autocomplete='name' value='${q(R.name)}'><label for='re'>University email</label><input id='re' type='text' inputmode='email' autocomplete='email' value='${q(R.email)}' placeholder='you@student.edu.my'><label for='rp'>Password</label><input id='rp' type='password' autocomplete='new-password' value='${q(R.pw)}' placeholder='At least 8 characters'><label for='ru'>University</label><select id='ru'>${['Universiti Malaya','Sunway University','Taylor’s University','UCSI University','Other'].map(u=>`<option${u===R.uni?' selected':''}>${u}</option>`).join('')}</select></div>${foot('Continue',skip('Skip for now'))}`;
+ else if(i===2)h=`${top}<div class='obb'><h1>Check your email</h1><p class='mute'>We sent a 6-digit code to <b>${q(R.email||'your email')}</b>.</p><label for='ov'>Verification code</label><input id='ov' type='text' inputmode='numeric' maxlength='6' placeholder='123456' style='letter-spacing:.3em;font-size:22px;text-align:center'><button class='btn ghost' id='ob-demo'>Fill in demo code</button></div>${foot('Verify',skip('Skip for now'))}`;
+ else if(i===3)h=`${top}<div class='obb'><h1>Link your accounts</h1><p class='mute'>Read-only access. SpendGuard can see what you owe and what you’re about to buy, but it can’t move your money.</p>${OB_G.map(g=>`<h2>${g[0]}</h2><div class='card'>${g[2].map(n=>{const st=S.conn[n];return `<div class='item' style='align-items:center'><div><b>${n}</b><div class='mute'>${g[1]}</div></div><button class='lk ${st==='ok'?'ok':''}' data-c='${n}' ${st==='busy'?'disabled':''}>${st==='ok'?'Connected ✓':st==='busy'?'Connecting…':'Connect'}</button></div>`}).join('')}</div>`).join('')}</div>${foot('Continue'+(linked?` (${linked} linked)`:''),skip('Skip for now'))}`;
+ else if(i===4)h=`${top}<div class='obb'><h1>Your consent</h1><p class='mute'>Each choice is separate. You can change or withdraw any of them later in Personal Data.</p><div class='card'><div class='item' style='align-items:center'><div><b>Read my purchase and instalment data</b><div class='mute'>Needed for the affordability check</div></div><label class='sw' style='margin:0'><input type='checkbox' checked disabled aria-label='Read purchase data, required'><span></span></label></div><div class='item' style='align-items:center'><div><b>Let my co-approver see purchase amounts</b><div class='mute'>Only the amount, nothing else</div></div><label class='sw' style='margin:0'><input type='checkbox' id='k2' ${S.cons.share?'checked':''} aria-label='Share amounts with co-approver'><span></span></label></div><div class='item' style='align-items:center'><div><b>Marketing messages</b><div class='mute'>Never bundled with the rest</div></div><label class='sw' style='margin:0'><input type='checkbox' id='k3' ${S.cons.mkt?'checked':''} aria-label='Marketing messages'><span></span></label></div></div><p class='note'>Data-sharing consent renews every 6 months.</p></div>${foot('Agree and continue',skip('Skip for now'))}`;
+ else if(i===5)h=`${top}<div class='obb'><h1>Your monthly numbers</h1><p class='mute'>Estimates are fine. This is how we work out your safe-to-spend.</p><label for='ni'>Monthly income (RM)</label><input id='ni' type='number' inputmode='decimal' value='${S.income}'><label for='ne'>Essentials: food, transport, rent, study (RM)</label><input id='ne' type='number' inputmode='decimal' value='${S.essentials}'><label for='nb'>Savings buffer (RM)</label><input id='nb' type='number' inputmode='decimal' value='${S.buffer}'></div>${foot('Continue',skip('Skip for now'))}`;
+ else if(i===6)h=`${top}<div class='obb'><h1>Add a co-approver</h1><p class='mute'>Optional. Someone you trust approves bigger purchases with you. They only ever see the amount.</p><label for='ob-n'>Name</label><input id='ob-n' type='text' value='${q(S.coFirst)}'><label for='ob-r'>Relationship</label><select id='ob-r'>${RELS.map(g=>`<optgroup label='${g[0]}'>${g[1].map(r=>`<option${r===S.coRel?' selected':''}>${r}</option>`).join('')}</optgroup>`).join('')}</select><label for='ob-l'>Ask for approval above (RM)</label><input id='ob-l' type='number' inputmode='decimal' value='${S.coLimit}'></div>${foot('Add co-approver',skip('Skip for now'))}`;
+ else h=`<div class='obb' style='display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center'><div style='width:72px;height:72px;border-radius:50%;background:var(--okBg);color:var(--ok);display:grid;place-items:center;font-size:36px'>✓</div><h1>You’re all set, ${q(S.name)}</h1><p class='mute'>Here’s where you start.</p><div class='card' style='width:100%;text-align:left'><div class='item'><span>Accounts linked</span><b>${linked}</b></div><div class='item'><span>Co-approver</span><b>${S.coOn?q(S.coName):'None'}</b></div><div class='item'><span>Safe-to-spend this month</span><b>${RM(Math.max(safe(),0))}</b></div></div></div>${foot('Open SpendGuard')}`;
+ o.innerHTML=h;o.scrollTop=keep;
+ const go=d=>{S.onb+=d;o.scrollTop=0;onboard()};
+ const nx=$('#ob-next'),on=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f};
+ on('ob-back',()=>go(-1));
+ on('ob-skip',()=>{if(i===0){S.onb=null;onboard();return}if(i===6)S.coOn=false;go(1)});
+ if(nx)nx.onclick=()=>{
+  if(i===5){S.income=parseFloat($('#ni').value)||0;S.essentials=parseFloat($('#ne').value)||0;S.buffer=parseFloat($('#nb').value)||0}
+  if(i===6){S.coOn=true;S.coFirst=$('#ob-n').value;S.coRel=$('#ob-r').value;S.coLimit=parseFloat($('#ob-l').value)||0;coSync()}
+  if(i===7){S.onb=null;S.tab='home';S.fade=1;onboard();render();return}
+  go(1)};
+ if(i===1){const chk=()=>{nx.disabled=false};[['rn','name'],['re','email'],['rp','pw'],['ru','uni']].forEach(([id,k])=>{$('#'+id).oninput=e=>{R[k]=e.target.value;chk()}});chk()}
+ if(i===2){const ov=$('#ov');on('ob-demo',()=>{ov.value='123456';nx.disabled=false})}
+ if(i===3)document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const n=b.dataset.c,st=S.conn[n];if(st==='busy')return;if(st==='ok'){delete S.conn[n];onboard();return}S.conn[n]='busy';onboard();setTimeout(()=>{if(S.conn[n]==='busy'){S.conn[n]='ok';if(S.onb===3)onboard()}},900)});
+ if(i===4){$('#k2').onchange=e=>{S.cons.share=e.target.checked};$('#k3').onchange=e=>{S.cons.mkt=e.target.checked}}
+}
+function stopTimer(){clearInterval(S.timer);S.timer=null}
+function bind(){
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;S.fade=1;S.srtOpen=false;render()});
+  const c=S.chk,it=$("#it"),pr=$("#pr");
+  if(it)it.oninput=e=>{c.item=e.target.value};
+  document.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>{const p=S.pending.find(x=>x.id==b.dataset.rev);S.chk={id:p.id,m:p.m,item:p.item,price:String(p.price),mode:p.mode,n:p.n,stage:"form"};render()});
+  const sb=$("#srtbtn");if(sb)sb.onclick=()=>{S.srtOpen=!S.srtOpen;render()};
+  document.querySelectorAll("#srt [data-s]").forEach(b=>b.onclick=()=>{S.sort=b.dataset.s;S.srtOpen=false;render()});
+  const rpl=$("#replay");if(rpl)rpl.onclick=()=>{S.onb=0;onboard()};
+  const sim=$("#sim");if(sim)sim.onclick=()=>{S.pending.push({...NEXT[nx++%NEXT.length],id:Date.now()});render()};
+  const bk=$("#back");if(bk)bk.onclick=()=>{S.chk={item:"",price:"",mode:"full",n:3,stage:"list"};render()};
+  if(pr)pr.oninput=e=>{c.price=e.target.value;const p=pr.selectionStart;render();const n=$("#pr");n.focus();try{n.setSelectionRange(p,p)}catch(x){}};
+  document.querySelectorAll("#mode [data-m]").forEach(b=>b.onclick=()=>{c.mode=b.dataset.m;render()});
+  document.querySelectorAll("#nn [data-n]").forEach(b=>b.onclick=()=>{c.n=+b.dataset.n;render()});
+  const st=$("#start");if(st)st.onclick=()=>{c.stage="pause";S.remain=pauseSecs();S.approval="none";stopTimer();
+    S.timer=setInterval(()=>{if(S.remain>0){S.remain--;const t=$("#tm");if(t)t.textContent=fmtT(S.remain);if(S.remain===0)render()}},1000);render()};
+  const ff=$("#ff");if(ff)ff.onclick=()=>{S.remain=0;render()};
+  document.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{S.approval=b.dataset.ap;render()});
+  const cn=$("#cancel");if(cn)cn.onclick=()=>{stopTimer();S.pending=S.pending.filter(x=>x.id!==c.id);S.chk={item:"",price:"",mode:"full",n:3,stage:"list"};render()};
+  const go=$("#go");if(go)go.onclick=()=>{
+    if(c.mode==="bnpl"){S.plans.push({p:c.m||"New BNPL",what:c.item||"New purchase",amt:(parseFloat(c.price)||0)/c.n,left:c.n,due:30})}
+    else{const pr=parseFloat(c.price)||0;S.spentNew+=pr;S.history.unshift({m:c.m||"Purchase",what:c.item||"New purchase",amt:pr,when:"Just now"})}
+    stopTimer();S.pending=S.pending.filter(x=>x.id!==c.id);S.chk={item:"",price:"",mode:"full",n:3,stage:"list"};S.tab="plans";render()};
+  [["inc","income"],["ess","essentials"],["buf","buffer"],["lim","coLimit"]].forEach(([id,k])=>{const e=$("#"+id);if(e)e.onchange=()=>{S[k]=parseFloat(e.value)||0}});
+  const co=$("#co");if(co)co.onchange=()=>{S.coOn=co.checked;render()};
+  const cnm=$("#cn");if(cnm)cnm.onchange=()=>{S.coFirst=cnm.value;coSync();render()};
+  const crl=$("#cr");if(crl)crl.onchange=()=>{S.coRel=crl.value;coSync();render()};
+}
+document.addEventListener("click",e=>{if(S.srtOpen&&!e.target.closest("#srtbtn,#srt")){S.srtOpen=false;render()}});
+$("#dm").onclick=()=>{const r=document.documentElement,dk=matchMedia("(prefers-color-scheme:dark)").matches,cur=r.dataset.theme||(dk?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark"};
+render();onboard();
+</script>
+</body>
+</html>
